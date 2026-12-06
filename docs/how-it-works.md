@@ -77,7 +77,7 @@ If no corner passes both tests, the face is broken (crossing edges, aligned corn
   <img src="diagrams/ear-clipping-loop.svg" alt="Flowchart of triangulate_face: project the face to 2D, cut the first valid ear until 3 corners are left, fan as a fallback" width="860">
 </p>
 
-The formulas behind `project_face_2d`, `is_convex` and `is_in_triangle` are in [The math behind Scop](../README.md#geometry).
+The formulas behind `project_face_2d`, `is_convex` and `is_in_triangle` are in [The math behind Scop](math.md#geometry).
 
 **Example:** the "L" face of `resources/model/concave_test.obj` (`f 1 2 3 4 5 6`, plane `z = 0`). Both triangulations below were computed by running the same steps as the code.
 
@@ -118,7 +118,7 @@ Multiplying several matrices together combines them into a single one, describin
 - Camera: `EYE = (3, 0, 1)`, `CENTER = (0, 0, 0)`, `UP = (0, 0, 1)`.
 - Storage: **column-major**. `Matrix4 { x, y, z, w }` are the 4 columns (`Vector4`), `#[repr(C)]`; `Matrix4::new(c0r0, c0r1, …)` takes its arguments column by column.
 
-The formulas of each matrix are in [The math behind Scop](../README.md#matrices).
+The formulas of each matrix are in [The math behind Scop](math.md#matrices).
 
 ## 5. Vulkan objects and their lifecycle
 
@@ -270,8 +270,8 @@ UV coordinates range from (0, 0), the upper left of the texture, to (1, 1), the 
 | Case | UV |
 | --- | --- |
 | The corner has a `vt` index | `(u, 1 − v)` from the file |
-| No `vt` index, planar mode | projection on 2 axes chosen **for the whole model** from the bounding box (formula in [The math behind Scop](../README.md#texture-and-shading)) |
-| No `vt` index, box mapping | projection on 2 axes chosen **for each triangle** from its normal (formula in [The math behind Scop](../README.md#texture-and-shading)) |
+| No `vt` index, planar mode | projection on 2 axes chosen **for the whole model** from the bounding box (formula in [The math behind Scop](math.md#texture-and-shading)) |
+| No `vt` index, box mapping | projection on 2 axes chosen **for each triangle** from its normal (formula in [The math behind Scop](math.md#texture-and-shading)) |
 
 - The mode is stored in `AppData::toggle_box_mapping` and switched with `N`; Scop starts in box mode.
 - Planar mode: keys `1`, `2`, `3` set `texture_axe` to 0, 1, 2. With key `2` (the default, `texture_axe = 1`), the projection drops the axis where the bounding box is thinnest; keys `1` and `3` keep that axis.
