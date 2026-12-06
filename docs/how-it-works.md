@@ -95,14 +95,17 @@ Screenshots from Scop:
 
 Multiplying several matrices together combines them into a single one, describing all the movements of an object in a 3D world.
 
-<!-- TODO(Theo): UN paragraphe, à la suite du tien. Réponds en puces, en français :
-     - En une phrase : quelles matrices amènent un point du fichier .obj à sa place sur l'écran ?
-     - Que représente chaque « space » du premier schéma ?
-     - Pourquoi le spin automatique doit-il venir en premier (second schéma) ?
-     - Que veut dire « column-major » ? Pourquoi faut-il la même convention que GLSL ?
-     (L'ordre A × B ≠ B × A et le w = 1 sont posés dans « The math behind Scop », pas ici.)
-     Fichiers à relire : src/math.rs, src/app/render.rs (update_uniform_buffer, update_secondary_command_buffer), shaders/shader.vert
--->
+To find where a point of the `.obj` lands on the screen, we compute 3 matrices ourselves, on the CPU. Each one takes the point to a new space:
+
+1. **Place** the object in the world with `model`. The point starts in model space, centred on the object itself (not on the world!), and `model` is the result of several transformations: the user's inputs, but also automatic variables like the spin.
+2. **Look** at it with `view`: we declare a camera and tell it where to look. In fact, it's the whole world that moves, so that the camera ends up at the origin.
+3. **Add perspective** with `proj`: the point gets a 4th component, `w`.
+
+Then the GPU does the rest: the vertex shader multiplies the three matrices, then the GPU divides by `w` and turns the result into pixels on its own. Vulkan only hands everything over to the GPU.
+
+The order inside `model` matters: matrices are applied to the vertex from right to left, so the spin `R_auto` comes first, while the object is still centred on the origin, and it spins on itself. Put `T` first, and the object would orbit around the world's origin instead!
+
+Last thing: GLSL always reads a `mat4` column by column (**column-major**), so our Rust matrices must be stored the same way. Otherwise, GLSL would read the transposed matrix: the translation, stored in the last column, would land in the last row, and the object would be distorted or vanish.
 
 <p align="center">
   <img src="diagrams/matrix-chain.svg" alt="From model space to a pixel: model, view and projection matrices, then the division by w" width="860">
