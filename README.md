@@ -13,7 +13,8 @@
 
 </div>
 
-Scop was made as part of the Scop project of [42](https://42.fr/), a programming school. It displays a 3D object read from a `.obj` file, textures it, and lets you move and rotate it.
+Scop was made as part of the Scop project of [42](https://42.fr/), a programming school.  
+It displays a 3D object read from a `.obj` file, textures it, and lets you move and rotate it.
 
 > [!TIP]
 > **How to read this README**
@@ -53,6 +54,15 @@ I chose Vulkan over OpenGL for this project because this API allows for a great 
 This choice came at the cost of numerous lines of configuration code (~1,200 lines with Vulkan versus ~30 for OpenGL for the same result) but gave me a much more comprehensive understanding of CPU/GPU interaction in modeling calculations.
 
 The Vulkan setup was completed by following Kyle Mayes’ tutorial on vulkanalia (see the section [Built on the vulkanalia tutorial](#built-on-the-vulkanalia-tutorial)).
+
+### Why this README
+
+This project is my first foray into 3D development.  
+
+Using Vulkan is a long-term endeavour, and many of the concepts needed to fully understand how Scop works can sometimes be difficult to grasp.  
+As well as providing a detailed account of Scop’s development, this README helps me to fully understand the code and the mechanisms behind this project.
+
+I was able to complete this project by following Kyle Mayes’ tutorial, and it was by adding my personal touches and writing this README that I came to understand the project in depth.
 
 ### What you see
 
@@ -286,10 +296,6 @@ You can check more of this project in the [docs](docs/) folder.
 - **No lighting, no wireframe:** the `vn` normals are read but not used, and the polygon mode is `FILL` only. Next: a simple diffuse light and a wireframe key.
 - **No automated tests:** `make test` runs no test. Next: unit tests for the parsers (negative indices, malformed lines) and the math.
 - **Crates outside the window library:** `rfd` (file picker), `anyhow` and `thiserror` (errors) are not graphics libraries, but the subject may not allow them. Next: cycle through `resources/model/` like the textures.
-
-## Why this README
-
-This project is my first foray into 3D development. Using Vulkan is a long-term endeavour, and many of the concepts needed to fully understand how Scop works can sometimes be difficult to grasp. As well as providing a detailed account of Scop’s development, this README helps me to fully understand the code and the mechanisms behind this project. I was able to complete this project by following Kyle Mayes’ tutorial, and it was by adding my personal touches and writing this README that I came to understand the project in depth.
 
 ****
 
