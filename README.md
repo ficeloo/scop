@@ -271,7 +271,7 @@ The Vulkan part of Scop comes from the [Vulkan Tutorial (Rust) by Kyle Mayes](ht
 | Keyboard movement and rotation | Mine | `src/key.rs`, `src/main.rs`, `src/app/render.rs` |
 | Grey faces and grey ↔ texture transition | Mine | `shaders/shader.frag`, `src/app/render.rs` |
 | File picker, texture switching | Mine | `src/key.rs` |
-| Makefile, `shaders/compile.sh` | Mine (with AI help, see [AI usage](#ai-usage)) | `Makefile`, `shaders/compile.sh` |
+| Makefile, `shaders/compile.sh` | Mine, with AI help | `Makefile`, `shaders/compile.sh` |
 
 This tutorial was a tremendous help: if you are following my README to understand how Vulkan works in Rust, do me a favour and go check out Kyle Mayes's one first.  
 Unfortunately (or fortunately), this tutorial doesn't do everything the Scop project asks for, so I had to figure out some parts on my own, like **parsing a `.obj` file**, which, *believe it or not*, helped me a lot to understand how a model is rendered on the screen.
