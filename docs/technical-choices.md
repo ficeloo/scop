@@ -2,57 +2,15 @@
 
 [← Back to the README](../README.md#technical-choices)
 
-<!-- TODO(Theo): Une ligne de tableau par choix : remplace les … des colonnes « Problem » et « Alternative not kept, and why ».
-     Réponds en puces, en français, choix par choix, ici dans ce commentaire ; Claude traduira dans le tableau.
-     Questions pour t'aider :
-
-     1. render_finished par image
-        - Que se passait-il avec un sémaphore par frame en vol (validation, image présentée trop tôt) ?
-        - Pourquoi le nombre d'images peut-il changer quand la swapchain est recréée ?
-        - Alternative : quelle autre façon de faire as-tu vue (tuto, spec, extension swapchain_maintenance1) ?
-     2. Secondary command buffers
-        - Avec un seul modèle, qu'apportent les buffers secondaires ? Les garderais-tu sur un nouveau projet ?
-        - Alternative : tout enregistrer dans le buffer primaire, ou enregistrer une seule fois au lieu de chaque frame ?
-     3. gl_PrimitiveID
-        - Pourquoi gl_PrimitiveID dans un fragment shader demande-t-il la feature geometryShader ?
-        - Alternative : une couleur par sommet (le champ color de Vertex) ? Quel problème avec les sommets partagés ?
-     4. float au lieu de bool
-        - Avec un bool, à quoi ressemblerait le changement de vue ?
-        - Pourquoi garder un bool côté CPU ET un float côté GPU ?
-     5. Box mapping et clé de déduplication
-        - Pourquoi un même sommet peut-il avoir deux UV ? Pourquoi l'axe doit-il être dans la clé ? Que verrait-on sur les arêtes du logo sans lui ?
-        - Pourquoi (0, 0) pour les sommets qui ont un vt ? Pourquoi cette valeur ne peut-elle pas être confondue avec de vrais axes ?
-        - Alternative : triplanar mapping, qu'est-ce que c'est et pourquoi ne pas l'avoir choisi (normales, coût, sujet) ?
-     6. Déplacement relatif à la caméra
-        - Avec un déplacement sur les axes du monde, que verrait l'utilisateur en appuyant sur W ?
-        - Pourquoi réutiliser camera_basis, déjà écrit pour look_to_rh ?
-     7. Orientation en matrice
-        - Pourquoi pas trois angles (x, y, z) ? Qu'est-ce que le gimbal lock ?
-        - Pourquoi une erreur d'arrondi s'accumule-t-elle ? Alternative : quaternions, ré-orthonormaliser ?
-     8. Ear clipping
-        - Coût : O(n²) ou O(n³) ? Est-ce un problème ici (trumpet.obj a des faces à 36 sommets) ?
-        - Alternatives : triangulation de Delaunay, monotone polygons ?
-     9. .spv commités
-        - Que se passe-t-il sur un poste de 42 sans glslc ?
-        - Risque : un .spv commité qui ne correspond plus au .glsl. Comment l'éviter ?
-        - Alternative : compiler depuis Rust (build.rs, crate shaderc) ? Est-ce autorisé par le sujet ?
-     10. Culling désactivé
-        - Qu'est-ce que le back-face culling ? Pourquoi certains modèles devenaient-ils troués ou invisibles de l'intérieur ?
-        - Coût : combien de triangles en plus sont dessinés ? Alternative : garder BACK et corriger l'ordre des sommets (winding) ?
-
-     Fichiers à relire : src/vulkan/sync.rs, src/vulkan/command.rs, src/app.rs, src/app/render.rs, shaders/shader.frag,
-     src/vulkan/device.rs, src/model.rs, src/obj.rs, src/math.rs, shaders/compile.sh, Makefile, src/vulkan/pipeline.rs
--->
-
 | # | Choice (in the code) | Problem | Alternative not kept, and why |
 | --- | --- | --- | --- |
-| 1 | **One `render_finished` semaphore per swapchain image**: `render_finished_semaphores`, `images_in_flight` and the per-image command pools are created with the swapchain and destroyed in `destroy_swapchain` (commit `d2e57d1`) | … | … |
-| 2 | **Secondary command buffers**: one primary command buffer per image opens the render pass with `SECONDARY_COMMAND_BUFFERS`, then executes one secondary command buffer per model (`self.models = 1`). From the tutorial | … | … |
-| 3 | **`gl_PrimitiveID` for the grey faces**: read in the fragment shader; `create_logical_device` enables `geometry_shader(true)` | … | … |
-| 4 | **A `float` instead of a `bool` in the push constants**: `mesh_view_value` (0 to 1) is pushed, `App::mesh_view` stays a `bool` on the CPU | … | … |
-| 5 | **Box mapping and the deduplication key**: axes chosen per triangle (`get_normal_axis_max`); key of `unique_vertices` = `(FaceVertex, axes)`, axes `(0, 0)` for corners with a `vt`. Planar projection still on `N` | … | … |
-| 6 | **Movement relative to the camera**: held keys build a direction in `(forward, right, up)` with `camera_basis`, converted to world space | … | … |
-| 7 | **Orientation stored as a matrix**: `orientation: Matrix4` starts at the identity, multiplied on the right by a small rotation each frame | … | … |
-| 8 | **Ear clipping instead of a fan**: see [section 3](how-it-works.md#3-triangulation-fan-then-ear-clipping) (commit `cb4ef8b`) | … | … |
-| 9 | **Precompiled `.spv` committed, `glslc` optional**: `shaders/compile.sh` uses `glslc` from `PATH` or `~/.local/bin`, otherwise keeps the committed `.spv`, fails only if they are missing (commit `d9b0936`) | … | … |
-| 10 | **Culling disabled**: `cull_mode(NONE)` (was `BACK`, commit `557678c`) | … | … |
+| 1 | **One `render_finished` semaphore per swapchain image**: `render_finished_semaphores`, `images_in_flight` and the per-image command pools are created with the swapchain and destroyed in `destroy_swapchain` (commit `d2e57d1`) | A semaphore per frame in flight could be signalled again while an older image was still waiting to be presented (validation error). The image count is only known with the swapchain. | One per frame in flight, like the tutorial: wrong when there are more images than frames. `VK_EXT_swapchain_maintenance1` also fixes it, but it's an extension. |
+| 2 | **Secondary command buffers**: one primary command buffer per image opens the render pass with `SECONDARY_COMMAND_BUFFERS`, then executes one secondary command buffer per model (`self.models = 1`). From the tutorial | Ready to draw several models, each recorded in its own command buffer. | Everything in the primary buffer: simpler with a single model. Recording once: impossible, `model` is pushed every frame. |
+| 3 | **`gl_PrimitiveID` for the grey faces**: read in the fragment shader; `create_logical_device` enables `geometry_shader(true)` | Give each triangle its own grey without adding vertex data. In a fragment shader, `gl_PrimitiveID` needs the `geometryShader` feature. | A colour per vertex (the `color` field of `Vertex`): shared vertices would blend the colours of their triangles, unless every vertex is duplicated. |
+| 4 | **A `float` instead of a `bool` in the push constants**: `mesh_view_value` (0 to 1) is pushed, `App::mesh_view` stays a `bool` on the CPU | With a `bool`, the view would jump from texture to grey in one frame, while the subject asks for a smooth transition. | A float on both sides: the `bool` is the target the user asked for, the float is where the transition is now. |
+| 5 | **Box mapping and the deduplication key**: axes chosen per triangle (`get_normal_axis_max`); key of `unique_vertices` = `(FaceVertex, axes)`, axes `(0, 0)` for corners with a `vt`. Planar projection still on `N` | Planar projection stretches the texture on the faces parallel to the dropped axis. A corner shared by two triangles projected on different axes needs two UVs, hence the axes in the key; `(0, 0)` is never a real pair of axes. | Triplanar mapping: no seams, but needs the normals on the GPU and 3 texture reads per pixel. |
+| 6 | **Movement relative to the camera**: held keys build a direction in `(forward, right, up)` with `camera_basis`, converted to world space | On the world axes, `W` would always move the model along the same axis, whatever the camera looks at. | World axes: simpler, but the keys stop matching the screen. `camera_basis` is reused because `look_to_rh` already builds this frame. |
+| 7 | **Orientation stored as a matrix**: `orientation: Matrix4` starts at the identity, multiplied on the right by a small rotation each frame | Three angles (Euler) depend on the order of the rotations and can lose an axis when two of them line up (gimbal lock). | Quaternions: no gimbal lock either, and easy to renormalise. A matrix multiplied every frame slowly drifts with rounding errors, invisible at this scale. |
+| 8 | **Ear clipping instead of a fan**: see [section 3](how-it-works.md#3-triangulation-fan-then-ear-clipping) (commit `cb4ef8b`) | The fan draws triangles outside concave faces. | Delaunay or monotone polygons: O(n log n), but far more code. Ear clipping is O(n³) in the worst case here, nothing for faces of at most 36 vertices. |
+| 9 | **Precompiled `.spv` committed, `glslc` optional**: `shaders/compile.sh` uses `glslc` from `PATH` or `~/.local/bin`, otherwise keeps the committed `.spv`, fails only if they are missing (commit `d9b0936`) | The 42 computers don't always have `glslc`: without the `.spv`, no build. | Compiling from Rust (`build.rs` + `shaderc` crate): needs a C++ toolchain, maybe not allowed by the subject. Risk: a `.spv` out of date with its GLSL, so both are committed together. |
+| 10 | **Culling disabled**: `cull_mode(NONE)` (was `BACK`, commit `557678c`) | With `BACK`, the faces whose corners are in the wrong order (winding) disappeared, and the inside of open models was invisible. | Keep `BACK` and fix the winding: impossible for every `.obj` found online. At most twice as many triangles are drawn, nothing for these models. |

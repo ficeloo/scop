@@ -1,38 +1,5 @@
 *This project has been created as part of the 42 curriculum by tcros.*
 
-<!-- GUIDE DE RÉDACTION (à supprimer quand tout est écrit)
-
-Qui écrit quoi :
-  - Claude a fourni la structure, les figures (docs/diagrams, avec de courtes explications) et les faits tirés du code
-    (valeurs, tableaux, formules recopiées du code, noms de fichiers).
-  - Toutes les explications (le « comment ça marche » et le « pourquoi ») sont à toi : ce sont les TODO(Theo).
-
-Comment remplir un TODO(Theo) (méthode depuis le 2026-11-16) :
-  1. Réponds aux questions DANS le commentaire du TODO, en puces, en français, sans soigner le style.
-     Une réponse courte suffit, mais chaque question doit avoir sa réponse : c'est là que tu apprends.
-  2. Dis à Claude « TODO X rempli ». Claude vérifie le fond, signale les vraies erreurs,
-     puis écrit le texte anglais à partir de TES idées (rien d'autre), et supprime le TODO.
-  Taille attendue du texte final :
-  - « How it works » : UN paragraphe par section (3 à 6 lignes).
-  - « The math behind Scop » : 1 à 2 lignes sous chaque formule.
-  - « Technical choices » : une ligne de tableau par choix.
-  - « Bugs & lessons learned » : une ligne « Lesson » par bug.
-
-Deux niveaux de lecture :
-  - Description, Instructions, Features : pour quelqu'un qui n'a jamais fait de 3D.
-    Aucun nom de fonction, aucun mot technique qui ne soit pas dans « Words to know ».
-  - Technical overview : pour un dev ou un correcteur. Noms du code autorisés, entre `backticks`.
-
-Pour que ce soit digeste :
-  - Une idée par paragraphe, 3 à 5 lignes maximum.
-  - Phrases courtes (environ 20 mots). Si tu reprends ton souffle en la lisant à voix haute, coupe-la.
-  - Voix active : « le parser lit chaque ligne » plutôt que « chaque ligne est lue ».
-  - Le pourquoi d'abord, le comment ensuite.
-  - Sous chaque schéma : une phrase qui dit quoi regarder, puis le détail.
-  - Un exemple concret vaut mieux qu'une définition (teapot.obj, le « L » de concave_test.obj…).
-  - La Description doit se lire en 5 minutes : environ 400 à 600 mots en tout.
--->
-
 <div align="center">
 
 <img src="docs/images/banner.svg" alt="Scop" width="900">
@@ -92,7 +59,7 @@ In this project, we build an application from scratch that displays a 3D object 
 I chose Vulkan over OpenGL for this project because this API allows for a great deal of flexibility in configuration—and therefore optimization—which is essential in video game development.  
 This choice came at the cost of numerous lines of configuration code (~1,200 lines with Vulkan versus ~30 for OpenGL for the same result) but gave me a much more comprehensive understanding of CPU/GPU interaction in modeling calculations.
 
-The Vulkan setup was completed by following Kyles Meyes’ tutorial on vulkanalia (see the section [Built on the vulkanalia tutorial](#built-on-the-vulkanalia-tutorial)).
+The Vulkan setup was completed by following Kyle Mayes’ tutorial on vulkanalia (see the section [Built on the vulkanalia tutorial](#built-on-the-vulkanalia-tutorial)).
 
 ### What you see
 
@@ -209,8 +176,8 @@ Keys are read by their **physical position**, named after a QWERTY layout.
 
 | Key | Action |
 | --- | --- |
-| `W` / `S` | Move the model along the camera's forward axis (`W`: −forward, `S`: +forward) |
-| `A` / `D` | Move the model along the camera's right axis (`A`: +right, `D`: −right) |
+| `W` / `S` | Move the model along the camera's forward axis (`W`: +forward, `S`: −forward) |
+| `A` / `D` | Move the model along the camera's right axis (`A`: −right, `D`: +right) |
 | `E` / `Q` | Move the model along the camera's up axis (`E`: +up, `Q`: −up) |
 | `Left Shift` | Movement speed ×2 |
 | `U` / `O` | Rotate the model around its own X axis |
@@ -236,7 +203,7 @@ Keys are read by their **physical position**, named after a QWERTY layout.
 | --- | --- | --- |
 | Rust toolchain (`cargo`) | Yes | Rust 1.85 or newer (`edition = "2024"`). `make deps` installs it with rustup if missing. |
 | Vulkan loader (`libvulkan.so.1`) and a Vulkan GPU driver | Yes | Checked by `make deps`. |
-| GPU features `samplerAnisotropy` and `geometryShader` | Yes | Requested when the logical device is created. |
+| GPU features `samplerAnisotropy` and `geometryShader` | Yes | Checked when the GPU is chosen, requested when the logical device is created. |
 | Validation layers (`VK_LAYER_KHRONOS_validation`) | Only for `MODE=dev` | Without them, a debug build stops with `Validation layer requested but not supported.` |
 | `glslc` (shader compiler) | No | Without it, the committed `shaders/*.spv` are used. |
 
@@ -286,7 +253,7 @@ All rules accept `MODE=dev` (default) or `MODE=release`.
 - **Faces in shades of grey**: Each triangle gets one of 8 shades of grey, picked from its index (`gl_PrimitiveID`).
 - **Texture toggle with a smooth transition (`M`)**: By using the `mix` function, we create a smooth transition when toggling the texture, which takes about 0.2 second in Scop.
 - **Home-made `.ppm` texture loader**: I used `.ppm` files for their simplicity. Only P6 `.ppm` files are accepted.
-- **Generated texture coordinates**: When an `.obj` file doesn't explicitly give its texture coordinates, I generate them with a planar projection.
+- **Generated texture coordinates**: When an `.obj` file doesn't explicitly give its texture coordinates, I generate them with a planar projection, or with box mapping (the default, see [Bonus](#bonus)).
 - **Home-made math library**: Vectors, 4×4 matrices, perspective, look-at and rotation around an axis. Most of it comes from the cgmath source code, tweaked to be in line with what Scop needs.
 
 ### Bonus
@@ -368,8 +335,8 @@ The bugs I met while building Scop, how I fixed them, and what I learned from ea
 ├── Cargo.lock                 exact versions of every dependency
 ├── Makefile                   build rules (see Instructions)
 ├── README.md                  this file
-├── docs/diagrams/             README figures (SVG, adapt to light and dark themes) and make_diagrams.py
-├── docs/images/               banner, screenshots (list in docs/images/README.md), make_banner.py
+├── docs/diagrams/             README figures (SVG, adapt to light and dark themes)
+├── docs/images/               banner and screenshots
 ├── resources/
 │   ├── model/
 │   │   ├── 42.obj             default model (DEFAULT_MODEL), triangles and quads
@@ -430,21 +397,13 @@ The bugs I met while building Scop, how I fixed them, and what I learned from ea
 
 ### Known limitations / future work
 
-<!-- TODO(Theo): Liste les limites connues et ce que tu ferais ensuite. Une puce par limite : le problème, puis la piste.
-     Pistes :
-     - box mapping : coutures visibles entre deux zones projetées sur des axes différents → triplanar mapping ;
-     - dérive de la matrice d'orientation (erreurs d'arrondi accumulées) → quaternions ou ré-orthonormalisation ;
-     - zones grises vis-à-vis du sujet : crates rfd (sélecteur de fichiers), anyhow / thiserror, et tobj, présent dans Cargo.toml mais pas utilisé dans src/ ;
-     - pas d'argument en ligne de commande pour choisir le .obj ;
-     - parser PPM : P6 seulement, maxval 255, un élément d'en-tête par ligne ;
-     - pas de mode fil de fer (PolygonMode::FILL seulement), pas d'éclairage (les normales vn sont lues mais pas utilisées) ;
-     - geometryShader demandé à la création du device mais pas vérifié au choix du GPU ;
-     - aucun test (make test ne lance rien), aucun modèle de test avec des indices négatifs.
-     Questions pour t'aider :
-     - Qu'est-ce qui te gêne le plus aujourd'hui dans ton code ?
-     - Si tu refaisais le projet, que ferais-tu dans un autre ordre ?
-     Fichiers à relire : Cargo.toml, src/model.rs, src/ppm.rs, src/vulkan/device.rs, src/vulkan/pipeline.rs
--->
+- **Seams in box mapping:** two neighbouring triangles projected on different axes show a visible seam. Next: triplanar mapping.
+- **Orientation drift:** rounding errors slowly build up in the `orientation` matrix. Next: quaternions, or re-orthonormalise the matrix.
+- **No command-line argument:** Scop always starts on `42.obj`. Next: read the path of the model from the command line.
+- **Basic PPM parser:** `P6` only, `maxval = 255`, one header element per line. Next: read the header as a list of tokens.
+- **No lighting, no wireframe:** the `vn` normals are read but not used, and the polygon mode is `FILL` only. Next: a simple diffuse light and a wireframe key.
+- **No automated tests:** `make test` runs no test. Next: unit tests for the parsers (negative indices, malformed lines) and the math.
+- **Crates outside the window library:** `rfd` (file picker), `anyhow` and `thiserror` (errors) are not graphics libraries, but the subject may not allow them. Next: cycle through `resources/model/` like the textures.
 
 ---
 
@@ -494,25 +453,21 @@ The bugs I met while building Scop, how I fixed them, and what I learned from ea
 - [Triplanar Mapping, Catlike Coding](https://catlikecoding.com/unity/tutorials/advanced-rendering/triplanar-mapping/)
 - [Blender manual, Image Texture node ("Box" projection)](https://docs.blender.org/manual/en/latest/render/shader_nodes/textures/image.html)
 
-<!-- TODO(Theo): Les liens Khronos wiki (Calculating a Surface Normal) et songho.ca n'ont pas pu être vérifiés automatiquement
-     (le site bloque les requêtes non-navigateur). Les liens ajoutés dans « Math » (cgmath, LearnOpenGL Camera, Wikipedia) non plus.
-     Ouvre-les dans un navigateur. Ajoute les ressources que tu as vraiment utilisées et retire celles que tu n'as pas lues. -->
-
 ### AI usage
 
-AI (Claude, by Anthropic) was used during this project. The list below is **to be checked and completed by Theo**.
+AI (Claude, by Anthropic) was used during this project.
 
 - **Main role: teaching assistant.** The AI guided with questions instead of giving the code, in particular for `math.rs`, the OBJ and PPM parsers, keyboard handling, the file browsing, texture switching, movement and rotation, the steps of ear clipping (Newell normal, 2D projection, geometric tests) and the steps of box mapping (normal of each triangle, choice of the axes, deduplication key).
 - **Explaining concepts:** Vulkan objects and synchronisation, the column-major convention, the cross product, the camera frame, UV coordinates and box mapping, modulo to loop over a list, GLSL.
 - **Debugging help:** finding memory leaks (Valgrind tests, `VmRSS`, `println!`), reading validation errors, comparing the code with the tutorial's official repository.
-- **Code written by the AI at Theo's request:**
+- **Code written by the AI at my request:**
   - refactor of the per-image resources (command pools and sync objects recreated with the swapchain);
   - the `make deps` rule and fixes to the `Makefile`;
   - `shaders/compile.sh`;
   - the test file `resources/model/concave_test.obj`.
 - **Code review:** idiomatic Rust, naming, consistency with the subject.
-- **This README:** structure, diagrams, tables, the facts and formulas copied from the code, the banner and the figures (`docs/images/make_banner.py`, `docs/diagrams/make_diagrams.py`).
+- **This README:** structure, diagrams, tables, the facts and formulas copied from the code, the banner and the screenshots; at my request, part of the explanations in `docs/` (sections 5 to 10 of How it works, the math comments, the technical choices, the lessons) and the known limitations.
 
 I used this AI mainly to comprehend key features of Vulkan for a future autonomous usage of this API.  
-To make sure I understood correctly the features and the notion used in this project, I used Claude as a secondary peer reviewer.  
-It only happened when my friends nor google couldn't help grasp the notion needed by the project.
+To make sure I correctly understood the features and the notions used in this project, I used Claude as a secondary peer reviewer.  
+It only happened when neither my friends nor Google could help me grasp a notion needed by the project.

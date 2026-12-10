@@ -11,7 +11,7 @@
   <img src="diagrams/data-pipeline.svg" alt="The data pipeline on a square face: parse_obj, triangulate_face, load_model, staging buffer, cmd_draw_indexed" width="860">
 </p>
 
-So, how the data pipeline does work ?  
+So, how does the data pipeline work?  
 
 Basically, we grab a whole bunch of data from the `.obj` file: where the vertices of our beloved faces are. Indeed, a `.obj` sometimes gives faces with 4 corners or more with all the informations we need.
 
@@ -127,27 +127,21 @@ The formulas of each matrix are in [The math behind Scop](math.md#matrices).
 
 **What each object does**
 
-<!-- TODO(Theo): UNE ligne par objet dans la colonne « Role » (remplace les …). Réponds en français, Claude traduira.
-     Pour chaque objet : à quoi sert-il, et de quel autre objet a-t-il besoin pour être créé ?
-     C'est la question la plus probable en soutenance sur la partie Vulkan.
-     Fichiers à relire : src/app.rs (create), puis src/vulkan/*.rs dans l'ordre de création
--->
-
 | Object | Role | Code |
 | --- | --- | --- |
-| Instance | … | `src/vulkan/instance.rs` |
-| Surface | … | `src/app.rs` (`create_surface`) |
-| Physical device | … | `src/vulkan/device.rs` |
-| Logical device and queues | … | `src/vulkan/device.rs` |
-| Swapchain and image views | … | `src/vulkan/swapchain.rs` |
-| Render pass | … | `src/vulkan/render_pass.rs` |
-| Pipeline and pipeline layout | … | `src/vulkan/pipeline.rs` |
-| Framebuffer | … | `src/vulkan/framebuffer.rs` |
-| Command pool and command buffer | … | `src/vulkan/command.rs` |
-| Descriptor set layout, pool and set | … | `src/vulkan/descriptor.rs` |
-| Buffer and device memory | … | `src/vulkan/buffer.rs`, `src/vulkan/memory.rs` |
-| Image, image view and sampler | … | `src/vulkan/image.rs`, `src/vulkan/texture.rs` |
-| Semaphore and fence | … | `src/vulkan/sync.rs` |
+| Instance | Connects Scop to the Vulkan library, with the validation layers and the window extensions. | `src/vulkan/instance.rs` |
+| Surface | The window, as Vulkan sees it. Needs the instance and the window. | `src/app.rs` (`create_surface`) |
+| Physical device | The chosen GPU: it must support our queues, the swapchain, anisotropy and `geometryShader`. Needs the instance and the surface. | `src/vulkan/device.rs` |
+| Logical device and queues | Our connection to that GPU, with the features we enable. The graphics queue receives the drawing work, the present queue the images to show. | `src/vulkan/device.rs` |
+| Swapchain and image views | The images shown in turn in the window; an image view says how to read an image. Needs the device and the surface. | `src/vulkan/swapchain.rs` |
+| Render pass | Describes the attachments (colour, depth, resolve) and what to do with them before and after drawing. Needs the swapchain format. | `src/vulkan/render_pass.rs` |
+| Pipeline and pipeline layout | All the fixed drawing state: shaders, vertex layout, viewport, depth test, blending, MSAA. The layout declares the descriptor set layout and the push constants. Needs the render pass. | `src/vulkan/pipeline.rs` |
+| Framebuffer | Plugs the real images (MSAA colour, depth, swapchain image) into the render pass attachments. One per swapchain image. | `src/vulkan/framebuffer.rs` |
+| Command pool and command buffer | A command buffer records the commands sent to a queue; the pool allocates it. Needs a queue family. | `src/vulkan/command.rs` |
+| Descriptor set layout, pool and set | The layout says which resources the shaders expect (uniform buffer, texture); the pool allocates the sets; a set points to the real buffer and texture. | `src/vulkan/descriptor.rs` |
+| Buffer and device memory | A buffer holds data (vertices, indices, uniforms), but only once bound to memory allocated from the right memory type. | `src/vulkan/buffer.rs`, `src/vulkan/memory.rs` |
+| Image, image view and sampler | An image holds pixels in GPU memory (texture, depth, MSAA colour); the sampler says how the shader reads the texture (filtering, repeat, mipmaps). | `src/vulkan/image.rs`, `src/vulkan/texture.rs` |
+| Semaphore and fence | Synchronisation: a semaphore makes GPU work wait for other GPU work, a fence lets the CPU wait for the GPU. | `src/vulkan/sync.rs` |
 
 **When each object is created and destroyed**
 
@@ -158,14 +152,12 @@ The formulas of each matrix are in [The math behind Scop](math.md#matrices).
 | **User request** | texture image + view, descriptor pool + sets | `←` / `→` | `reload_texture` |
 | | vertex buffer + index buffer | `Enter`, `1`, `2`, `3`, `N` | `reload_model` |
 
-<!-- TODO(Theo): UN paragraphe sur la durée de vie. Réponds en puces, en français :
-     - En une phrase : quels objets vivent tout le programme, lesquels doivent être reconstruits, et quand ?
-     - Pour chaque groupe : pourquoi ces objets-là dépendent-ils (ou pas) de la swapchain ?
-     - Pourquoi la render pass et le pipeline sont-ils recréés avec la swapchain ?
-     - Dans quel ordre détruire, et pourquoi ? Que fait device_wait_idle avant de détruire ?
-     - Pourquoi le descriptor pool est-il détruit aussi au changement de texture ?
-     Fichiers à relire : src/app.rs (create, recreate_swapchain, destroy, destroy_swapchain), src/app/render.rs (reload_texture, reload_model), src/vulkan/*.rs
--->
+Basically, everything that depends on the window is rebuilt with the swapchain, and the rest lives as long as the program:
+
+- **The render pass and the pipeline** use the swapchain's format and size (viewport), so they follow it.
+- **One per swapchain image**: framebuffers, uniform buffers, descriptor sets, command buffers and `render_finished` semaphores. The number of images can change when the swapchain is recreated.
+- **Destroy in reverse order**: an object can't be destroyed while another one still uses it. `device_wait_idle` first waits until the GPU has finished, so nothing in flight gets destroyed.
+- **On a texture change**, the descriptor sets still point to the old image view: destroying the pool frees them, and new sets are allocated with the new view.
 
 ## 6. Rendering one frame
 
@@ -173,16 +165,14 @@ The formulas of each matrix are in [The math behind Scop](math.md#matrices).
   <img src="diagrams/frame-sync.svg" alt="One frame on three lanes, CPU, GPU and presentation, with the fences and semaphores between them" width="1040">
 </p>
 
-<!-- TODO(Theo): UN paragraphe. Réponds en puces, en français :
-     - En une phrase : que se passe-t-il, dans l'ordre, entre « la fenêtre demande une nouvelle image » et « l'image est à l'écran » ?
-     - Quelle différence entre une fence et un sémaphore ? (la légende de la figure donne un indice)
-     - À quoi sert images_in_flight ? Quel problème évite-t-il quand il y a plus d'images que de frames en vol ?
-     - Pourquoi reset_fences juste avant queue_submit, et pas avant acquire_next_image_khr ?
-     - Pourquoi le mouvement est-il mis à jour à la fin de render ? Quand se voit-il à l'écran ?
-     - Primaire et secondaire : qui contient quoi ?
-     (« Pourquoi render_finished par image » est posée dans Technical choices, pas ici.)
-     Fichiers à relire : src/app/render.rs (render, update_command_buffer, update_secondary_command_buffer), src/vulkan/sync.rs, src/vulkan/command.rs
--->
+Each frame follows the figure: wait for the frame's fence, acquire an image, record the commands, submit them, present. A **fence** makes the CPU wait for the GPU; a **semaphore** makes one GPU operation wait for another, without the CPU.
+
+- **`images_in_flight`** remembers which fence uses each swapchain image. With 3 images and 2 frames in flight, `acquire_next_image_khr` can give back an image an older frame is still drawing, so we wait for that fence first.
+- **`reset_fences` just before `queue_submit`**: if the frame is skipped after the acquire (`OUT_OF_DATE_KHR`), a fence reset too early would never be signalled, and the next `wait_for_fences` would block forever.
+- **The movement is updated at the end of `render`**, with this frame's `dt`, so it shows up on the next frame.
+- **Primary and secondary**: the primary command buffer opens and closes the render pass, the secondary one draws the model.
+
+The swapchain needs to allow multiple images in the queue to avoid tearing and visual artefacts.
 
 In the code:
 
@@ -194,22 +184,15 @@ In the code:
 - Present mode: `MAILBOX` if available, otherwise `FIFO`.
 - A redraw is requested on every `AboutToWait` event; nothing is drawn while the window is minimised.
 
-The swapchain needs to allow multiple images in the queue to avoid tearing and visual artefacts.
-
 ## 7. Shaders and push constants
 
 The execution of shaders varies from zero to millions of times per frame : `shader.vert` is executed once per vertex and `shader.frag` is executed once per pixel.
 
 Shaders need to be compiled before they can be used. `shader.vert` and `shader.frag` are compiled into `.spv` files which are loaded by Vulkan.
 
-<!-- TODO(Theo): UN paragraphe, à la suite du tien. Réponds en puces, en français :
-     - En une phrase : que calculent les deux shaders, et comment le CPU leur envoie-t-il de petites valeurs à chaque frame ?
-     - Que fait le vertex shader pour chaque sommet ? Et le fragment shader pour chaque pixel ?
-     - Pourquoi des push constants pour la matrice model, mais un uniform buffer pour view et proj ?
-     - Pourquoi l'offset 64 dans le fragment shader (layout(offset = 64)) ?
-     (Les 8 gris et mix() sont posés dans « The math behind Scop », pas ici.)
-     Fichiers à relire : shaders/shader.vert, shaders/shader.frag, src/vulkan/pipeline.rs, src/app/render.rs
--->
+The vertex shader places each vertex on the screen (`proj × view × model × position`) and passes its UV coordinates on. The fragment shader then picks the colour of each pixel: the texture, a shade of grey, or a mix of both.
+
+Small values that change every frame go through **push constants**, written straight into the command buffer. `model` changes every frame, so it's a push constant; `view` and `proj` almost never change, so they live in the uniform buffer. Both stages share one push constant block: the vertex shader's `mat4` takes the first 64 bytes, so the fragment values start at offset 64.
 
 **Push constants** (72 bytes, two ranges: vertex `[0, 64)`, fragment `[64, 72)`):
 
@@ -248,15 +231,10 @@ outColor = vec4(mix(texture(texSampler, fragTexCoord).rgb, vec3(shade), pcs.mesh
 
 ## 8. Textures and UV coordinates
 
-<!-- TODO(Theo): UN paragraphe. Réponds en puces, en français :
-     - En une phrase : comment une image finit-elle « peinte » sur le modèle, même quand le .obj ne donne pas de coordonnées de texture ?
-     - Qu'est-ce qu'une mipmap ? Que verrait-on sans, quand le modèle est loin ?
-     - Projection plane : pourquoi la texture s'étire-t-elle sur la tranche du logo 42 ? Comment le box mapping corrige-t-il ça ?
-     - Pourquoi 1 − v pour les vt du fichier ? (L'origine en haut à gauche est écrite plus bas ; il manque celle du format .obj et le lien entre les deux.)
-     - À quoi sert TEXTURE_ZOOM ?
-     (Le choix de l'axe par la normale est posé dans « The math behind Scop », la clé de déduplication dans « Technical choices ».)
-     Fichiers à relire : src/ppm.rs, src/vulkan/texture.rs, src/model.rs (build_vertex, load_model)
--->
+Each vertex gets UV coordinates, the point of the image it shows, and the GPU fills in the triangle between them. When the `.obj` has no `vt`, Scop generates them by projection (table below).
+
+- **Mipmaps** are copies of the texture, each half the size of the previous one. On a far model, the GPU reads a small copy instead of skipping pixels of the big one, which would flicker.
+- **Planar projection** drops one axis for the whole model, so the faces parallel to it (the sides of the 42 logo) get one line of the image stretched over them. **Box mapping** picks the axis per triangle, so every face gets a real projection.
 
 **Loading** (`src/ppm.rs`, `src/vulkan/texture.rs`):
 
@@ -266,7 +244,7 @@ outColor = vec4(mix(texture(texSampler, fragTexCoord).rgb, vec3(shade), pcs.mesh
 - Sampler: `LINEAR` filtering, address mode `REPEAT` on U, V, W, anisotropy 16.
 - Textures: every `.ppm` file in `resources/texture/`, sorted by name; `←`/`→` go through them with a modulo.
 
-UV coordinates range from (0, 0), the upper left of the texture, to (1, 1), the lower right. If the coordinates go beyond 1, the texture just repeats itself.
+UV coordinates range from (0, 0), the upper left of the texture, to (1, 1), the lower right. The `.obj` puts the origin of its `vt` at the bottom left, hence the `1 − v` below. If the coordinates go beyond 1, the texture just repeats itself: `TEXTURE_ZOOM` sets how many times.
 
 **UV coordinates** (`build_vertex` in `src/model.rs`):
 
@@ -292,31 +270,22 @@ UV coordinates range from (0, 0), the upper left of the texture, to (1, 1), the 
   <img src="diagrams/key-input.svg" alt="How a key event is handled: movement keys go to pressed_keys, Left Shift changes the speed, other keys return a Signal; every frame, the held keys move and rotate the model" width="900">
 </p>
 
-<!-- TODO(Theo): UN paragraphe. Réponds en puces, en français :
-     - En une phrase : comment une touche maintenue devient-elle un déplacement ou une rotation fluide du modèle ?
-     - Pourquoi un HashSet de touches enfoncées au lieu de réagir à chaque événement « pressed » ?
-     - Pourquoi normaliser world_dir ? Que se passe-t-il avec W et D enfoncées en même temps ?
-     - Multiplier orientation à droite ou à gauche : quelle différence entre les axes de l'objet et ceux du monde ?
-     (« Pourquoi multiplier par dt » est posée dans « The math behind Scop », pas ici.)
-     Fichiers à relire : src/main.rs, src/key.rs, src/app/render.rs (render), src/math.rs (camera_basis)
--->
+A held key must move the model on every frame, not only when the system sends a key event. So `main.rs` only adds a key to `pressed_keys` when it is pressed and removes it when it is released; every frame, `render` adds up the directions of the held keys.
+
+- **The sum is normalised**, otherwise `W` + `D` would move √2 times faster diagonally.
+- **The direction is in camera axes** (forward, right, up), converted to world space with `camera_basis`.
+- **The rotation is multiplied on the right** of `orientation`, so the model turns around its own axes. On the left, it would turn around the world's axes.
 
 In the code:
 
 - `pressed_keys` is a `HashSet<KeyCode>`; key events are read in `src/main.rs`, the movement in `App::render`.
-- The rotation is multiplied **on the right** of `orientation`.
-- Automatic rotation: `curr_angle` starts at −90°, `ang_vel` starts at 0.
+- Automatic rotation: `curr_angle` starts at −90°, `ang_vel` at 5°/s.
 
 ## 10. Hiding faces and smoothing edges: depth buffer and MSAA
 
-<!-- TODO(Theo): UN paragraphe. Réponds en puces, en français :
-     - En une phrase : comment le GPU sait-il qu'une face est cachée derrière une autre ?
-     - Que contient le depth buffer pour chaque pixel ? Pourquoi le vider à 1.0 au début de chaque frame, et pourquoi LESS ?
-     - Que verrait-on sans depth buffer sur teapot.obj (le bec et la poignée) ?
-     - MSAA : que veut dire « plusieurs échantillons par pixel » ? Pourquoi faut-il une 3e image (resolve) pour l'afficher ?
-     - Pourquoi l'image de profondeur doit-elle avoir le même nombre d'échantillons que l'image de couleur ?
-     Fichiers à relire : src/vulkan/attachment.rs, src/vulkan/render_pass.rs, src/vulkan/pipeline.rs (depth_stencil_state), src/vulkan/device.rs (get_max_msaa_samples)
--->
+For each pixel, the **depth buffer** stores the depth of the closest face drawn so far. It is cleared to `1.0` (the far plane) at the start of each frame, and with `LESS` a new fragment is kept only if it is closer. Without it, faces would show up in the order of the index buffer: on `teapot.obj`, the spout and the handle could show through the body.
+
+**MSAA** tests several sample points per pixel along the edges of the triangles, then averages them into one colour. This average is written into the resolve image (1 sample), the only kind the swapchain can show. The depth image needs the same sample count as the colour image, because the depth test runs per sample.
 
 The render pass draws into three images:
 

@@ -23,10 +23,6 @@ Every formula below is copied from the code. Matrices are written in rows, even 
 | | grey shade, `mix` | `shader.frag` | Mine (`mix` is GLSL) |
 | [Time and movement](#time-and-movement) | angle, position, orientation, transition | `src/main.rs`, `src/app/render.rs` | Mine |
 
-<!-- TODO(Theo): Vérifie la colonne « Origin ». Puis, sous chaque formule, réponds à son TODO en puces, en français :
-     1 à 2 lignes par formule (ce qu'elle calcule, pourquoi elle marche, un petit exemple chiffré si possible).
-     C'est ta meilleure révision pour la soutenance. -->
-
 ## Vectors and camera
 
 <p align="center">
@@ -45,7 +41,7 @@ a \cdot b = a_x b_x + a_y b_y + a_z b_z
 a \times b = (a_y b_z - a_z b_y,\; a_z b_x - a_x b_z,\; a_x b_y - a_y b_x)
 ```
 
-<!-- TODO(Theo), 1 à 2 lignes : Que mesure le produit scalaire ? Que donne le produit vectoriel de deux vecteurs (direction, sens) ? -->
+The dot product measures how much two vectors point the same way (`‖a‖ ‖b‖ cos θ`, so `0` when they are perpendicular). The cross product gives a vector perpendicular to both, following the right-hand rule.
 
 Camera frame (`camera_basis(dir, up)`):
 
@@ -53,7 +49,7 @@ Camera frame (`camera_basis(dir, up)`):
 f = \widehat{dir} \qquad s = \widehat{f \times up} \qquad u = s \times f
 ```
 
-<!-- TODO(Theo), 1 à 2 lignes : Que représentent f, s et u ? Pourquoi u n'a-t-il pas besoin d'être normalisé ? -->
+`f` is where the camera looks (forward), `s` its right and `u` its up. `u` is the cross product of two perpendicular unit vectors, so its length is already 1.
 
 View matrix (`look_to_rh(eye, dir, up)`; `look_at_rh` calls it with `dir = center − eye`):
 
@@ -66,7 +62,7 @@ u_x & u_y & u_z & -\,eye \cdot u \\
 \end{pmatrix}
 ```
 
-<!-- TODO(Theo), 1 à 2 lignes : Pourquoi les 3 premières lignes sont-elles les axes de la caméra ? À quoi sert la dernière colonne ? Pourquoi −f ? -->
+Each row is a camera axis, so multiplying a point by them gives its coordinates in the camera's frame. The last column moves the world so that the eye lands at the origin. `−f`, because a right-handed camera looks down its −Z axis.
 
 ## Matrices
 
@@ -76,7 +72,7 @@ u_x & u_y & u_z & -\,eye \cdot u \\
 
 Product (`impl Mul for Matrix4`): column `j` of `A × B` is `A × (column j of B)`.
 
-<!-- TODO(Theo), 1 à 2 lignes : Pourquoi A × B ≠ B × A ? Qu'est-ce que ça change pour T × orientation × R_auto (que se passerait-il si on inversait T et R) ? -->
+The product is not commutative: `T × R` spins the object on itself and then moves it, `R × T` moves it first and then spins it around the world's origin (see [section 4](how-it-works.md#4-from-the-file-to-the-screen-the-matrices)).
 
 <p align="center">
   <img src="diagrams/axis-angle.svg" alt="Rotation of v by an angle theta around a unit axis k, with the Rodrigues formula" width="860">
@@ -100,14 +96,13 @@ t x z - s y & t y z + s x & t z^2 + c & 0 \\
 \end{pmatrix}
 ```
 
-<!-- TODO(Theo), 1 à 2 lignes : Pourquoi faut-il une matrice 4×4 pour une translation (et donc un 4e composant w = 1 pour un point) ?
-     Vérifie R avec l'axe Z : retrouves-tu la rotation 2D classique ? (Cette formule s'appelle la formule de Rodrigues.) -->
+A 3×3 matrix can rotate or scale, but always keeps the origin in place: it can't move a point. With a 4th component `w = 1`, the last column adds `v` to the point. `R` is the Rodrigues formula: with the Z axis (`x = y = 0`, `z = 1`), it gives back the classic 2D rotation `(c, −s; s, c)` on X and Y.
 
 <p align="center">
   <img src="diagrams/perspective.svg" alt="Side view of the perspective frustum: two objects of the same height, the far one projects closer to the centre" width="860">
 </p>
 
-The perspective matrix has 4 major parameters : fovy, aspect, near and far. Fovy is the vertical field of view, aspect is the width/height ratio of the window, near is the minimum distance from the camera where things are rendered and far is the maximum distance before they stop being rendered.
+The perspective matrix has 4 major parameters : `fovy`, `aspect`, `near` and `far`. `fovy` is the vertical field of view, `aspect` is the width/height ratio of the window, `near` is the minimum distance from the camera where things are rendered and `far` is the maximum distance before they stop being rendered.
 
 Perspective (`perspective(fovy, aspect, near, far)`), with `f = cot(fovy / 2)`:
 
@@ -120,7 +115,7 @@ P = \begin{pmatrix}
 \end{pmatrix}
 ```
 
-<!-- TODO(Theo), 1 à 2 lignes : D'où vient cot(fovy / 2) ? Pourquoi −1 sur la dernière ligne (que devient w) ? Pourquoi diviser par aspect ? -->
+`cot(fovy / 2)` scales Y so that the top edge of the field of view lands on 1. The `−1` on the last row copies `−z` into `w`, so the division by `w` shrinks the far points. X is divided by `aspect` so that a wide window doesn't stretch the picture.
 
 <p align="center">
   <img src="diagrams/vulkan-correction.svg" alt="The correction matrix flips the y axis and maps depth from [-1, 1] to [0, 1]" width="860">
@@ -137,7 +132,7 @@ C = \begin{pmatrix}
 \end{pmatrix}
 ```
 
-<!-- TODO(Theo), 1 à 2 lignes : À quoi sert chaque ligne (axe Y de Vulkan, profondeur entre 0 et 1 au lieu de −1 et 1) ? -->
+The second row flips Y: Vulkan's Y points down, OpenGL's (and `cgmath`'s) points up. The third row maps the depth from [−1, 1] (OpenGL) to [0, 1] (Vulkan): after the division by `w`, `z' = z / 2 + 1 / 2`.
 
 ## Geometry
 
@@ -155,8 +150,7 @@ n_z = \sum_i (x_i - x_{i+1})(y_i + y_{i+1})
 
 Projection to 2D: `k` = axis where `|n_k|` is largest. The 2D point is `(p[(k+1) % 3], p[(k+2) % 3])` if `n_k ≥ 0`, otherwise `(p[(k+2) % 3], p[(k+1) % 3])`.
 
-<!-- TODO(Theo), 1 à 2 lignes : Pourquoi cette somme donne-t-elle une normale même pour une face non plane ?
-     Pourquoi échanger les deux axes quand n_k < 0 ? (indice : texture en miroir, et sens des sommets pour is_convex) -->
+Each component is (twice) the area of the face projected on one plane (YZ, ZX, XY), so the sum gives the "average" plane of the face, even when it isn't flat. When `n_k < 0`, the face is seen from behind: swapping the two axes keeps the corners counterclockwise for `is_convex`, and keeps the texture from being mirrored.
 
 <p align="center">
   <img src="diagrams/cross-2d.svg" alt="The sign of cross(a, b, c): positive when the path turns left, negative when it turns right; three signs tell whether p is inside the triangle" width="860">
@@ -171,7 +165,7 @@ Projection to 2D: `k` = axis where `|n_k|` is largest. The 2D point is `(p[(k+1)
 - `is_convex(a, b, c)`: `cross(a, b, c) > 0`
 - `is_in_triangle(p, a, b, c)`: `cross(p, b, c) ≥ 0` and `cross(a, p, c) ≥ 0` and `cross(a, b, p) ≥ 0`
 
-<!-- TODO(Theo), 1 à 2 lignes : Que veut dire le signe de cross(a, b, c) ? Pourquoi ≥ 0 (et pas > 0) dans is_in_triangle ? -->
+Positive: `a → b → c` turns left (counterclockwise). Negative: it turns right. Zero: the points are aligned. With `≥ 0`, a corner lying on an edge of the ear counts as inside, so the ear is refused: the safe choice.
 
 Centre and scale (`compute_bounding_box`, `compute_centroid`, `load_model`):
 
@@ -183,7 +177,7 @@ factor = \frac{TARGET\_SIZE}{\max(max - min)}
 pos = \big((z - c_z),\, (x - c_x),\, (y - c_y)\big) \times factor
 ```
 
-<!-- TODO(Theo), 1 à 2 lignes : Pourquoi le centre de la boîte et pas la moyenne des sommets ? Que se passe-t-il si le modèle est plat (max − min = 0) ? -->
+The centre of the box doesn't depend on how many vertices sit on each side: a very detailed handle would pull an average towards it. A flat model still has its largest extent above 0; only a single point (all extents at 0) falls back to `factor = 1`.
 
 ## Texture and shading
 
@@ -199,7 +193,7 @@ u = (p_x - min_x) \cdot inv\_extent_x \cdot ZOOM
 v = 1 - (p_y - min_y) \cdot inv\_extent_y \cdot ZOOM
 ```
 
-<!-- TODO(Theo), 1 à 2 lignes : Que valent u et v aux coins de la boîte ? Pourquoi « 1 − » devant v (même raison que le 1 − v des vt) ? -->
+With `ZOOM = 1`, the `min` corner of the box gets `(u, v) = (0, 1)` and the `max` corner `(1, 0)`. `1 −` for the same reason as the `vt`: the texture's origin is at the top left.
 
 Box mapping (`load_model`), for a triangle `(a, b, c)`:
 
@@ -211,8 +205,7 @@ k = \arg\max_i |n_i|
 
 The two kept axes follow the same rule as the projection to 2D in [Geometry](#geometry): `((k+1) % 3, (k+2) % 3)` if `n_k ≥ 0`, otherwise swapped. The UV formula is then the planar one, with these two axes.
 
-<!-- TODO(Theo), 1 à 2 lignes : Pourquoi l'axe du plus grand |n_i| ? Pourquoi réutiliser la même fonction que pour l'ear clipping (get_normal_axis_max) ?
-     (L'échange des axes quand n_k < 0 est posé dans Geometry, pas ici.) -->
+The largest `|n_i|` is the axis the triangle faces the most, so projecting along it stretches the texture the least. Ear clipping has the same problem (finding the plane where a face is the least squashed), hence the same function.
 
 Mip levels (`create_texture_image`):
 
@@ -228,10 +221,9 @@ shade = \text{clamp}\left(\frac{\text{mod}(id, 8)}{7},\; 0.1,\; 0.95\right)
 \text{mix}(a, b, t) = a \cdot (1 - t) + b \cdot t
 ```
 
-<!-- TODO(Theo), 1 à 2 lignes par formule :
-     - mip_levels : combien de niveaux pour une texture 1024×1024 ?
-     - shade : quelles sont les 8 valeurs ? Pourquoi clamp entre 0.1 et 0.95 ?
-     - mix : que donne mix(a, b, t) pour t = 0, 0.5, 1 ? Pourquoi est-ce une transition « douce » ? -->
+- **Mip levels:** a 1024×1024 texture gets `10 + 1 = 11` levels (1024, 512, …, 1).
+- **Shade:** `mod(id, 8) / 7` gives 8 greys from 0 to 1, clamped to 0.1, 0.14, 0.29, 0.43, 0.57, 0.71, 0.86, 0.95: no face is pure black (invisible on the black background) or pure white.
+- **Mix:** `t = 0` gives `a` (texture), `t = 1` gives `b` (grey), `t = 0.5` half of each. `mesh_view` goes from 0 to 1 in 0.2 s, so the colour slides instead of jumping.
 
 ## Time and movement
 
@@ -253,4 +245,4 @@ position \mathrel{+}= world\_dir \cdot lin\_vel \cdot dt
 orientation = orientation \times R(\widehat{axis},\; 50^\circ/s \cdot dt)
 ```
 
-<!-- TODO(Theo), 1 à 2 lignes : Pourquoi tout multiplier par dt (que se passerait-il sur un écran à 144 Hz sinon) ? Que se passe-t-il si dir = 0 (aucune touche) ? -->
+Without `dt`, every speed would be per frame: the model would move twice as fast on a 144 Hz screen as on a 72 Hz one. With no key held, `dir = 0` and the normalisation returns 0, so nothing moves (and nothing is divided by 0).
