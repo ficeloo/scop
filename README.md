@@ -34,8 +34,7 @@ It displays a 3D object read from a `.obj` file, textures it, and lets you move 
   - [Technical choices](docs/technical-choices.md)
   - [Bugs & lessons learned](docs/lessons.md)
   - [Project structure](docs/project-structure.md)
-  - [Known limitations / future work](#known-limitations--future-work)
-- [Why this README](#why-this-readme)
+  - [Known limitations](#known-limitations)
 - [Resources](#resources): references, AI usage
 
 ****
@@ -49,20 +48,20 @@ It displays a 3D object read from a `.obj` file, textures it, and lets you move 
 
 Scop is the first graphics project after the core curriculum at École 42.
 
-In this project, we build an application from scratch that displays a 3D object in a window, rotates it, and moves it along all axes.  
-I chose Vulkan over OpenGL for this project because this API allows for a great deal of flexibility in configuration—and therefore optimization—which is essential in video game development.  
-This choice came at the cost of numerous lines of configuration code (~1,200 lines with Vulkan versus ~30 for OpenGL for the same result) but gave me a much more comprehensive understanding of CPU/GPU interaction in modeling calculations.
+In this project, we build an application *from scratch* that displays a 3D object in a window, rotates it, and moves it along all axes.  
+I chose **Vulkan** over **OpenGL** for this project because this API allows for a great deal of flexibility in configuration—and therefore optimization—which is essential in video game development.  
+This choice came at the cost of numerous lines of configuration code (about 1,000 lines just to draw a first triangle with Vulkan, versus ~100 with OpenGL) but gave me a *much more comprehensive understanding* of CPU/GPU interaction in modeling calculations.
 
 The Vulkan setup was completed by following Kyle Mayes’ tutorial on vulkanalia (see the section [Built on the vulkanalia tutorial](#built-on-the-vulkanalia-tutorial)).
 
 ### Why this README
 
-This project is my first foray into 3D development.  
+This project is *my first foray into 3D development*.  
 
 Using Vulkan is a long-term endeavour, and many of the concepts needed to fully understand how Scop works can sometimes be difficult to grasp.  
 As well as providing a detailed account of Scop’s development, this README helps me to fully understand the code and the mechanisms behind this project.
 
-I was able to complete this project by following Kyle Mayes’ tutorial, and it was by adding my personal touches and writing this README that I came to understand the project in depth.
+I was able to complete this project by following Kyle Mayes’ tutorial, and it was by **adding my personal touches** and **writing this README** that I came to understand the project in depth.
 
 ### What you see
 
@@ -85,7 +84,7 @@ We need to read the .obj file, as specified in the subject. To do this, we exami
 Next, we need to divide these **Faces** into **Triangles** so that the **GPU** can render our model. Triangulation is necessary because the **GPU** cannot render anything other than **Triangles**. We then prepare to apply the **Texture**. If the .obj file contains **UV coordinates**, each **Vertex** already knows which location on the **Texture** it corresponds to. Otherwise, we calculate them by projection, based on the **Normal** of each **Triangle**.
 
 - **Step 3:**
-All of the object’s **Triangles** are then sent to the **GPU** so that it keeps them in memory and does not need them again.
+All of the object’s **Triangles** are then sent to the **GPU** *once*: it keeps them in its memory, so we never need to send them again.
 
 *Here, we separate the one-time steps from those performed on every **Frame**. This is necessary to render a moving, textured object in real time. This prevents the file from being re-read unnecessarily, avoiding redundant calculations on the CPU.*
 
@@ -117,7 +116,7 @@ Our exquisite model is rendered in real time before your beautiful eyes !
 | **Perspective** | The matrix that gives an object the impression of distance from the camera that perceives it. |
 | **GPU** | Graphics Processing Unit: a hardware component specialized in the computing and rendering of images, videos and animations. Instead of processing instructions mostly sequentially like the CPU does, a GPU is able to compute thousands of operations simultaneously. |
 | **Vulkan** | An API (Application Programming Interface) that communicates directly with the GPU to render 3D models. Whereas OpenGL is a high level API that does a lot of work for you, Vulkan lets the developer tweak every parameter to allow optimizations and adjustments per project. |
-| **Frame** | One image rendered to the screen. Scop displays on average 60 frames per second (FPS) but this value varies with the refresh rate of your screen. |
+| **Frame** | One image rendered to the screen. Scop displays as many frames per second (FPS) as the refresh rate of your screen allows, usually 60. |
 | **Swapchain** | A queue of images waiting to be presented on the screen. It makes sure that an image is fully rendered before displaying it. |
 
 ****
@@ -275,7 +274,7 @@ The Vulkan part of Scop comes from the [Vulkan Tutorial (Rust) by Kyle Mayes](ht
 | Makefile, `shaders/compile.sh` | Mine (with AI help, see [AI usage](#ai-usage)) | `Makefile`, `shaders/compile.sh` |
 
 This tutorial was a tremendous help: if you are following my README to understand how Vulkan works in Rust, do me a favour and go check out Kyle Mayes's one first.  
-Unfortunately (or fortunately), this tutorial doesn't do everything the Scop project asks for, so I had to figure out some parts on my own, like parsing a `.obj` file, which, believe it or not, helped me a lot to understand how a model is rendered on the screen.
+Unfortunately (or fortunately), this tutorial doesn't do everything the Scop project asks for, so I had to figure out some parts on my own, like **parsing a `.obj` file**, which, *believe it or not*, helped me a lot to understand how a model is rendered on the screen.
 
 ### Further explanation
 
@@ -287,15 +286,14 @@ You can check more of this project in the [docs](docs/) folder.
 - The bugs I met while building Scop, how I fixed them, and what I learned from each in [lessons.md](docs/lessons.md).
 - Every file of the repository, and which module uses which in [project-structure.md](docs/project-structure.md).
 
-### Known limitations / future work
+### Known limitations
 
-- **Seams in box mapping:** two neighbouring triangles projected on different axes show a visible seam. Next: triplanar mapping.
-- **Orientation drift:** rounding errors slowly build up in the `orientation` matrix. Next: quaternions, or re-orthonormalise the matrix.
-- **No command-line argument:** Scop always starts on `42.obj`. Next: read the path of the model from the command line.
-- **Basic PPM parser:** `P6` only, `maxval = 255`, one header element per line. Next: read the header as a list of tokens.
-- **No lighting, no wireframe:** the `vn` normals are read but not used, and the polygon mode is `FILL` only. Next: a simple diffuse light and a wireframe key.
-- **No automated tests:** `make test` runs no test. Next: unit tests for the parsers (negative indices, malformed lines) and the math.
-- **Crates outside the window library:** `rfd` (file picker), `anyhow` and `thiserror` (errors) are not graphics libraries, but the subject may not allow them. Next: cycle through `resources/model/` like the textures.
+- **Seams in box mapping:** two neighbouring triangles projected on different axes show a visible seam.
+- **Orientation drift:** rounding errors slowly build up in the `orientation` matrix.
+- **No command-line argument:** Scop always starts on `42.obj`.
+- **Basic PPM parser:** `P6` only, `maxval = 255`, one header element per line.
+- **No lighting, no wireframe:** the `vn` normals are read but not used, and the polygon mode is `FILL` only.
+- **No automated tests:** `make test` runs no test.
 
 ****
 
@@ -352,7 +350,7 @@ AI (Claude, by Anthropic) was used during this project.
 - **Main role: teaching assistant.** The AI guided with questions instead of giving the code, in particular for `math.rs`, the OBJ and PPM parsers, keyboard handling, the file browsing, texture switching, movement and rotation, the steps of ear clipping (Newell normal, 2D projection, geometric tests) and the steps of box mapping (normal of each triangle, choice of the axes, deduplication key).
 - **Explaining concepts:** Vulkan objects and synchronisation, the column-major convention, the cross product, the camera frame, UV coordinates and box mapping, modulo to loop over a list, GLSL.
 - **Debugging help:** finding memory leaks (Valgrind tests, `VmRSS`, `println!`), reading validation errors, comparing the code with the tutorial's official repository.  
-- **Generation:** Claude code (Opus 5.5) generated tests files for exploring edge cases like the `concave_test.obj`
+- **Generation:** Claude Code (Opus 5.5) generated test files to explore edge cases, like `concave_test.obj`.
 - **Code review:** idiomatic Rust, naming, consistency with the subject.
 - **This README:** structure, diagrams, tables, the facts and formulas copied from the code, the banner and the screenshots.
 
