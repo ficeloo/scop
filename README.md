@@ -351,15 +351,12 @@ AI (Claude, by Anthropic) was used during this project.
 
 - **Main role: teaching assistant.** The AI guided with questions instead of giving the code, in particular for `math.rs`, the OBJ and PPM parsers, keyboard handling, the file browsing, texture switching, movement and rotation, the steps of ear clipping (Newell normal, 2D projection, geometric tests) and the steps of box mapping (normal of each triangle, choice of the axes, deduplication key).
 - **Explaining concepts:** Vulkan objects and synchronisation, the column-major convention, the cross product, the camera frame, UV coordinates and box mapping, modulo to loop over a list, GLSL.
-- **Debugging help:** finding memory leaks (Valgrind tests, `VmRSS`, `println!`), reading validation errors, comparing the code with the tutorial's official repository.
-- **Code written by the AI at my request:**
-  - refactor of the per-image resources (command pools and sync objects recreated with the swapchain);
-  - the `make deps` rule and fixes to the `Makefile`;
-  - `shaders/compile.sh`;
-  - the test file `resources/model/concave_test.obj`.
+- **Debugging help:** finding memory leaks (Valgrind tests, `VmRSS`, `println!`), reading validation errors, comparing the code with the tutorial's official repository.  
+- **Generation:** Claude code (Opus 5.5) generated tests files for exploring edge cases like the `concave_test.obj`
 - **Code review:** idiomatic Rust, naming, consistency with the subject.
-- **This README:** structure, diagrams, tables, the facts and formulas copied from the code, the banner and the screenshots; at my request, part of the explanations in `docs/` (sections 5 to 10 of How it works, the math comments, the technical choices, the lessons) and the known limitations.
+- **This README:** structure, diagrams, tables, the facts and formulas copied from the code, the banner and the screenshots.
 
 I used this AI mainly to comprehend key features of Vulkan for a future autonomous usage of this API.  
-To make sure I correctly understood the features and the notions used in this project, I used Claude as a secondary peer reviewer.  
->It only happened when neither my friends nor Google could help me grasp a notion needed by the project.
+
+*To make sure I correctly understood the features and the notions used in this project, I used Claude as a secondary peer reviewer.*  
+*It only happened when neither my friends nor Google could help me grasp a notion needed by the project.*
