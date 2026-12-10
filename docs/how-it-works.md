@@ -1,6 +1,6 @@
 # How it works
 
-[← Back to the README](../README.md#how-it-works)
+[← Back to the README](../README.md#further-explanation)
 
 > [!NOTE]
 > This page is part of the [Technical overview](../README.md#technical-overview) of Scop. It follows the code, file by file, and uses the words of [Words to know](../README.md#words-to-know) and the names from the code (`written like this`).

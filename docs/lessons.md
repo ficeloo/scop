@@ -1,6 +1,6 @@
 # Bugs & lessons learned
 
-[← Back to the README](../README.md#bugs--lessons-learned)
+[← Back to the README](../README.md#further-explanation)
 
 Click on a bug to see what changed in the code.
 

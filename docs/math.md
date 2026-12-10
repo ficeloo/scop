@@ -1,6 +1,6 @@
 # The math behind Scop
 
-[← Back to the README](../README.md#the-math-behind-scop)
+[← Back to the README](../README.md#further-explanation)
 
 Every formula below is copied from the code. Matrices are written in rows, even though they are stored in columns.
 

@@ -13,6 +13,8 @@
 
 </div>
 
+Scop was made as part of the Scop project of [42](https://42.fr/), a programming school. It displays a 3D object read from a `.obj` file, textures it, and lets you move and rotate it.
+
 > [!TIP]
 > **How to read this README**
 >
@@ -26,22 +28,13 @@
 - [Features](#features): mandatory part, bonus, extras
 - [Technical overview](#technical-overview)
   - [Built on the vulkanalia tutorial](#built-on-the-vulkanalia-tutorial)
-  - [How it works](docs/how-it-works.md):  
-    [1. Data pipeline](docs/how-it-works.md#1-the-data-pipeline)  
-    [2. OBJ parser](docs/how-it-works.md#2-the-obj-parser)  
-    [3. Triangulation](docs/how-it-works.md#3-triangulation-fan-then-ear-clipping)  
-    [4. Matrices](docs/how-it-works.md#4-from-the-file-to-the-screen-the-matrices)  
-    [5. Vulkan objects](docs/how-it-works.md#5-vulkan-objects-and-their-lifecycle)  
-    [6. One frame](docs/how-it-works.md#6-rendering-one-frame)  
-    [7. Shaders](docs/how-it-works.md#7-shaders-and-push-constants)  
-    [8. Textures](docs/how-it-works.md#8-textures-and-uv-coordinates)  
-    [9. Keyboard](docs/how-it-works.md#9-keyboard-input-movement-and-rotation)  
-    [10. Depth buffer and MSAA](docs/how-it-works.md#10-hiding-faces-and-smoothing-edges-depth-buffer-and-msaa)  
+  - [How it works](docs/how-it-works.md)
   - [The math behind Scop](docs/math.md)
   - [Technical choices](docs/technical-choices.md)
   - [Bugs & lessons learned](docs/lessons.md)
   - [Project structure](docs/project-structure.md)
   - [Known limitations / future work](#known-limitations--future-work)
+- [Why this README](#why-this-readme)
 - [Resources](#resources): references, AI usage
 
 ****
@@ -100,59 +93,22 @@ Our exquisite model is rendered in real time before your beautiful eyes !
 
 ### Words to know
 
-#### The object
-
-**Vertex :**
-A Vertex is defined as a corner of the model you want to render. In my Scop, it contains 2 things : position and texture coordinates (UV coordinates).
-
-**Face :**
-A Face is a polygon made of vertices and it is retrieved from the .obj. Unlike a triangle, it can have more than 3 vertices.
-
-**Triangle :**
-Triangles are the building blocks of 3D modelling. Nowadays GPUs are optimized for rendering triangles because of their simplicity.
-
-**Mesh :**
-A polygon mesh is a collection of vertices and faces that defines the shape of an object's surface. Accordingly, a mesh represents only the surface hence the "hollowness" of the meshes.
-
-**Normal :**
-In geometry, the normal is the perpendicular vector of a surface. In scop, normals are used for knowing the orientation of a face, but also to apply a texture.
-
-#### Painting it
-
-**Texture :**
-A texture is simply a grid of numbers stored in the GPU's memory. It tells what colors are in the grid by storing Red, Green, Blue and Alpha channels (RGBA) per pixel.
-
-**UV coordinates :**
-To tell how a Texture must be applied on a Triangle, the GPU needs coordinates, which are called UV coordinates. They are a position on the image, hence the U and V instead of X and Y, which are used for world coordinates.
-
-**Shader :**
-A shader is a program executed by the GPU. We compile 2 distinct shaders : shader.vert, which computes the position of a vertex, and shader.frag, which computes how a pixel will be rendered.
-
-#### Placing it
-
-**Matrix :**
-In mathematics, a matrix is simply a grid composed of numbers. In scop, and in 3D modelling in general, it can tell the position, the rotation, the scale or to project a perspective of an object in the world.
-
-**Perspective :**
-To give an object the impression of distance with the camera that perceives it, we introduce the perspective matrix.
-
-#### Showing it
-
-**GPU :**
-GPU, also known as Graphics Processing Unit, is a hardware component specialized in the computing and rendering of images, videos and animations. Instead of processing instructions mostly sequentially like the CPU does, a GPU is able to compute thousands of operations simultaneously.
-
-**Vulkan :**
-Vulkan is an API (Application Programming Interface) that communicates directly with the GPU to render 3D models. Whereas OpenGL is a high level API that does a lot of work for you, Vulkan lets the developer tweak every parameter to allow optimizations and adjustments per project.
-
-**Frame :**
-A frame is one image rendered to the screen. Scop displays on average 60 frames per second (FPS) but this value varies with the refresh rate of your screen.
-
-**Swapchain :**
-The swapchain is essentially a queue of images that are waiting to be presented on the screen. The swapchain makes sure that an image is fully rendered before displaying it on the screen.
-
-### Why this README
-
-This project is my first foray into 3D development. Using Vulkan is a long-term endeavour, and many of the concepts needed to fully understand how Scop works can sometimes be difficult to grasp. As well as providing a detailed account of Scop’s development, this README helps me to fully understand the code and the mechanisms behind this project. I was able to complete this project by following Kyle Mayes’ tutorial, and it was by adding my personal touches and writing this README that I came to understand the project in depth.
+| Word | Meaning |
+| --- | --- |
+| **Vertex** | A corner of the model you want to render. In my Scop, it contains 2 things : position and texture coordinates (UV coordinates). |
+| **Face** | A polygon made of vertices, retrieved from the .obj. Unlike a triangle, it can have more than 3 vertices. |
+| **Triangle** | The building block of 3D modelling. Nowadays GPUs are optimized for rendering triangles because of their simplicity. |
+| **Mesh** | A collection of vertices and faces that defines the shape of an object's surface. It represents only the surface, hence the "hollowness" of the meshes. |
+| **Normal** | The perpendicular vector of a surface. In Scop, normals are used for knowing the orientation of a face, but also to apply a texture. |
+| **Texture** | A grid of numbers stored in the GPU's memory. It tells what colors are in the grid by storing Red, Green, Blue and Alpha channels (RGBA) per pixel. |
+| **UV coordinates** | The coordinates the GPU needs to know how a Texture must be applied on a Triangle. They are a position on the image, hence the U and V instead of X and Y, which are used for world coordinates. |
+| **Shader** | A program executed by the GPU. We compile 2 distinct shaders : `shader.vert`, which computes the position of a vertex, and `shader.frag`, which computes how a pixel will be rendered. |
+| **Matrix** | A grid of numbers. In Scop, and in 3D modelling in general, it can tell the position, the rotation, the scale or the perspective of an object in the world. |
+| **Perspective** | The matrix that gives an object the impression of distance from the camera that perceives it. |
+| **GPU** | Graphics Processing Unit: a hardware component specialized in the computing and rendering of images, videos and animations. Instead of processing instructions mostly sequentially like the CPU does, a GPU is able to compute thousands of operations simultaneously. |
+| **Vulkan** | An API (Application Programming Interface) that communicates directly with the GPU to render 3D models. Whereas OpenGL is a high level API that does a lot of work for you, Vulkan lets the developer tweak every parameter to allow optimizations and adjustments per project. |
+| **Frame** | One image rendered to the screen. Scop displays on average 60 frames per second (FPS) but this value varies with the refresh rate of your screen. |
+| **Swapchain** | A queue of images waiting to be presented on the screen. It makes sure that an image is fully rendered before displaying it. |
 
 ****
 
@@ -169,8 +125,6 @@ make MODE=release    # build the optimised binary ./scop
 Scop opens `resources/model/42.obj`. `Enter` opens another model, `M` switches to the texture, `Escape` quits.
 
 ### Controls
-
-Keys are read by their **physical position**, named after a QWERTY layout.
 
 **Hold a key** (several at once is fine):
 
@@ -196,6 +150,8 @@ Keys are read by their **physical position**, named after a QWERTY layout.
 | `=` / `-` | Automatic rotation speed: `=` −15°/s, `-` +15°/s (limited to ±720°/s) |
 | `0` | Stop the automatic rotation |
 | `Escape` | Quit (closing the window also quits) |
+
+> Keys are read by their **physical position**, named after a QWERTY layout.
 
 ### Prerequisites
 
@@ -311,25 +267,15 @@ The Vulkan part of Scop comes from the [Vulkan Tutorial (Rust) by Kyle Mayes](ht
 This tutorial was a tremendous help: if you are following my README to understand how Vulkan works in Rust, do me a favour and go check out Kyle Mayes's one first.  
 Unfortunately (or fortunately), this tutorial doesn't do everything the Scop project asks for, so I had to figure out some parts on my own, like parsing a `.obj` file, which, believe it or not, helped me a lot to understand how a model is rendered on the screen.
 
-### How it works
+### Further explanation
 
-The code explained step by step, from the `.obj` file to the pixels on the screen, in 10 sections: [docs/how-it-works.md](docs/how-it-works.md).
+You can check more of this project in the [docs](docs/) folder.  
 
-### The math behind Scop
-
-Every formula used in the code, from vectors to movement: [docs/math.md](docs/math.md).
-
-### Technical choices
-
-The choices I made in the code, the problem each one solves, and the alternatives I didn't keep: [docs/technical-choices.md](docs/technical-choices.md).
-
-### Bugs & lessons learned
-
-The bugs I met while building Scop, how I fixed them, and what I learned from each: [docs/lessons.md](docs/lessons.md).
-
-### Project structure
-
-Every file of the repository, and which module uses which: [docs/project-structure.md](docs/project-structure.md).
+- The code explained step by step, from the `.obj` file to the pixels on the screen in [how-it-works.md](docs/how-it-works.md).  
+- Every formula used in the code, from vectors to movement in [math.md](docs/math.md).  
+- The choices I made, the problem each one solves, and the alternatives I didn't keep in [technical-choices.md](docs/technical-choices.md).  
+- The bugs I met while building Scop, how I fixed them, and what I learned from each in [lessons.md](docs/lessons.md).
+- Every file of the repository, and which module uses which in [project-structure.md](docs/project-structure.md).
 
 ### Known limitations / future work
 
@@ -341,7 +287,11 @@ Every file of the repository, and which module uses which: [docs/project-structu
 - **No automated tests:** `make test` runs no test. Next: unit tests for the parsers (negative indices, malformed lines) and the math.
 - **Crates outside the window library:** `rfd` (file picker), `anyhow` and `thiserror` (errors) are not graphics libraries, but the subject may not allow them. Next: cycle through `resources/model/` like the textures.
 
----
+## Why this README
+
+This project is my first foray into 3D development. Using Vulkan is a long-term endeavour, and many of the concepts needed to fully understand how Scop works can sometimes be difficult to grasp. As well as providing a detailed account of Scop’s development, this README helps me to fully understand the code and the mechanisms behind this project. I was able to complete this project by following Kyle Mayes’ tutorial, and it was by adding my personal touches and writing this README that I came to understand the project in depth.
+
+****
 
 ## Resources
 
@@ -406,4 +356,4 @@ AI (Claude, by Anthropic) was used during this project.
 
 I used this AI mainly to comprehend key features of Vulkan for a future autonomous usage of this API.  
 To make sure I correctly understood the features and the notions used in this project, I used Claude as a secondary peer reviewer.  
-It only happened when neither my friends nor Google could help me grasp a notion needed by the project.
+>It only happened when neither my friends nor Google could help me grasp a notion needed by the project.

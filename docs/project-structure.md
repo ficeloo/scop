@@ -1,6 +1,6 @@
 # Project structure
 
-[← Back to the README](../README.md#project-structure)
+[← Back to the README](../README.md#further-explanation)
 
 ```text
 .

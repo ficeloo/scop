@@ -1,6 +1,6 @@
 # Technical choices
 
-[← Back to the README](../README.md#technical-choices)
+[← Back to the README](../README.md#further-explanation)
 
 | # | Choice (in the code) | Problem | Alternative not kept, and why |
 | --- | --- | --- | --- |
