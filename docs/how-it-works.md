@@ -13,11 +13,11 @@
 
 So, how does the data pipeline work?  
 
-Basically, we grab a whole bunch of data from the `.obj` file: where the vertices of our beloved faces are. Indeed, a `.obj` sometimes gives faces with 4 corners or more with all the informations we need.
+Basically, we grab a whole bunch of data from the `.obj` file: where the vertices of our beloved faces are. Indeed, a `.obj` sometimes gives faces with 4 corners or more with all the information we need.
 
 Then the model goes through 4 steps:
 
-1. **Triangulate**: the faces. Triangles are the basic building block of 3D rendering, the easiest shape for the GPU to compute, so we need to cut each faces into triangles of 3 indices.
+1. **Triangulate** the faces: triangles are the basic building block of 3D rendering, the easiest shape for the GPU to compute, so we need to cut each face into triangles of 3 indices.
 2. **Resize and centre**: otherwise the display would depend on the raw coordinates, and each object would be too zoomed in or too zoomed out.
 3. **Orient**: so the object shows up the right way round! In my project, up is the Z axis, like in the tutorial.
 4. **Send to the GPU**: the vertices and their indices are written into memory the CPU can reach (the staging buffer), then the GPU copies them once into its own, faster memory.

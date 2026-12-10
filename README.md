@@ -214,11 +214,11 @@ All rules accept `MODE=dev` (default) or `MODE=release`.
 - **Home-made `.obj` loader**: Retrieves the information from `.obj` files (positions, UVs, normals, faces, negative indices) and builds a model the program can read, or stops with an error giving the malformed line number.
 - **Perspective 3D view**: Handles the perspective of the loaded model by making it appear bigger or smaller based on the camera-to-object distance, and a depth buffer hides the faces that are behind others.
 - **Rotation around the object's centre**: The object rotates around its own center, computed as the center of its bounding box, and spins automatically around one axis (Z).
-- **Translation on the 3 axes, both ways**: The object can also move by translation on 3 axes : X, Y and Z, using the appropriate keys.
+- **Translation on the 3 axes, both ways**: The object can also move by translation on 3 axes : the camera's forward, right and up axes, using the appropriate keys (see [Controls](#controls)).
 - **Faces in shades of grey**: Each triangle gets one of 8 shades of grey, picked from its index (`gl_PrimitiveID`).
 - **Texture toggle with a smooth transition (`M`)**: By using the `mix` function, we create a smooth transition when toggling the texture, which takes about 0.2 second in Scop.
 - **Home-made `.ppm` texture loader**: I used `.ppm` files for their simplicity. Only P6 `.ppm` files are accepted.
-- **Generated texture coordinates**: When an `.obj` file doesn't explicitly give its texture coordinates, I generate them with a planar projection, or with box mapping (the default, see [Bonus](#bonus)).
+- **Generated texture coordinates**: When a `.obj` file doesn't explicitly give its texture coordinates, I generate them with a planar projection, or with box mapping (the default, see [Bonus](#bonus)).
 - **Home-made math library**: Vectors, 4×4 matrices, perspective, look-at and rotation around an axis. Most of it comes from the cgmath source code, tweaked to be in line with what Scop needs.
 
 ### Bonus
